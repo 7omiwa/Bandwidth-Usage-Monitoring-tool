@@ -35,7 +35,6 @@ def generate_html(data, summary, timeframe, output_path):
         <div class="summary">
             <div class="stat"><h3>Total Sent</h3>{format_bytes(summary['total_sent'])}</div>
             <div class="stat"><h3>Total Received</h3>{format_bytes(summary['total_recv'])}</div>
-            <div class="stat"><h3>Active Users</h3>{summary['user_count']}</div>
         </div>
         <div class="card">
             <table>

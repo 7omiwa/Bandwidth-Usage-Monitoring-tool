@@ -1,32 +1,55 @@
 def process_traffic(logs, limit=10):
+    # This dictionary will store unique users as keys
+    # Key format: (IP, Username)
     aggregated = {}
 
     for log in logs:
         source_ip = log.get("Source IP")
-        if not source_ip: continue
+        # Handle cases where "Username" might be missing/None
+        username = log.get("Username") or "Anonymous"
+        
+        if not source_ip: 
+            continue
             
-        username = log.get("Username") or "not shown"
         sent = int(log.get("Sent Bytes", 0) or 0)
         recv = int(log.get("Received Bytes", 0) or 0)
         
-        key = (source_ip, username)
-        if key not in aggregated:
-            aggregated[key] = {"sent": 0, "recv": 0, "total": 0, "destinations": set()}
+        # Create a unique identifier for this user
+        group_key = (source_ip, username)
+        
+        if group_key not in aggregated:
+            # Initialize a new unique user entry
+            aggregated[group_key] = {
+                "sent": 0, 
+                "recv": 0, 
+                "total": 0, 
+                "destinations": set()
+            }
             
-        aggregated[key]["sent"] += sent
-        aggregated[key]["recv"] += recv
-        aggregated[key]["total"] += (sent + recv)
-        aggregated[key]["destinations"].add(log.get("Destination IP", "Unknown"))
+        # AGGREGATION: Add the new log's data to the existing totals for this user
+        aggregated[group_key]["sent"] += sent
+        aggregated[group_key]["recv"] += recv
+        aggregated[group_key]["total"] += (sent + recv)
+        
+        dest_ip = log.get("Destination IP")
+        if dest_ip:
+            aggregated[group_key]["destinations"].add(dest_ip)
 
-    # Sort and slice
-    sorted_data = sorted(aggregated.items(), key=lambda x: x[1]["total"], reverse=True)
+    # Sort the unique users by their TOTAL consumption
+    sorted_data = sorted(
+        aggregated.items(), 
+        key=lambda x: x[1]["total"], 
+        reverse=True
+    )
+    
+# Slice the data first
     top_consumers = sorted_data[:limit]
     
-    # Calculate global stats
     summary = {
-        "total_sent": sum(d['sent'] for k, d in aggregated.items()),
-        "total_recv": sum(d['recv'] for k, d in aggregated.items()),
-        "user_count": len(aggregated)
+        "total_sent": sum(d['sent'] for d in aggregated.values()),
+        "total_recv": sum(d['recv'] for d in aggregated.values()),
+        # CHANGE THIS LINE:
+        "user_count": len(top_consumers) 
     }
     
     return top_consumers, summary

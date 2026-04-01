@@ -4,8 +4,8 @@ from datetime import datetime, timedelta
 from reporter import fetcher, analyzer, formatter
 
 # Configuration (Move these to config.yaml later)
-API_URL = ""                 # Specify your API URL
-TOKEN = ""              # Specify your API TOKEN
+API_URL = "http://192.168.5.130:8400/RestAPI/v1/search"                 # Specify your API URL
+TOKEN = "njy5oge1mgytztuxnc00ntbkltllytetmwyxndizntzjmmrm"              # Specify your API TOKEN
 
 def main():
     parser = argparse.ArgumentParser()
